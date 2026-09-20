@@ -33,6 +33,12 @@ def format_timedelta(td):
     else:
         return f'{int(minutes):02d}:{seconds:05.2f}'
 
+import os
+
+# Cache klasörünü yoksa oluştur
+cache_dir = 'f1_cache'
+os.makedirs(cache_dir, exist_ok=True)
+fastf1.Cache.enable_cache(cache_dir)
 # --- VERİ YÜKLEME FONKSİYONLARI ---
 fastf1.Cache.enable_cache('f1_cache')
 
