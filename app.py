@@ -48,16 +48,16 @@ def get_events(year):
     except Exception as e:
         st.error(f"{year} yılı için yarış takvimi yüklenemedi. Hata: {e}")
         return pd.DataFrame()
-
 @st.cache_data(ttl=3600)
 def load_session(year, gp_name, session_identifier, load_messages=False):
     try:
         session = fastf1.get_session(year, gp_name, session_identifier)
         session.load(laps=True, telemetry=False, weather=False, messages=load_messages)
-        st.write("Yarış verisi yüklendi", session.laps.head())  # Yüklenen veri kontrolü
-
         return session
-    except Exception: return None
+    except Exception as e:
+        st.warning(f"{session_identifier} seansı yüklenemedi: {e}")
+        return None
+
 
 def display_session_results(session_name, session_obj):
     st.subheader(f"{session_name} Sonuçları")
