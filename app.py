@@ -73,7 +73,7 @@ def display_session_results(session_name, session_obj):
         st.dataframe(results[final_cols], use_container_width=True)
     else: st.warning(f"{session_name} için veri bulunamadı.")
 
-@st.cache_data(ttl=86400)
+@st.cache_data(ttl=86400, persist="disk")
 def load_season_race_results(year):
     schedule = get_events(year)
     if schedule.empty: return pd.DataFrame()
@@ -314,11 +314,17 @@ if gp_choice:
 else:
     st.info("Lütfen analiz yapmak için sol menüden bir yıl ve Grand Prix seçin.")
 
+
 st.divider()
 st.header(f"📊 {year} Sezonu Şampiyona Analizi")
+
+if st.button("Şampiyona Verilerini Yükle"):
+    with st.spinner(f'{year} sezonu için şampiyona verileri yükleniyor... (bu biraz sürebilir)'):
+        st.session_state['season_results_df'] = load_season_race_results(year)
+
+season_results_df = st.session_state.get('season_results_df', pd.DataFrame())
 tab_champ1, tab_champ2, tab_champ3 = st.tabs(["🏆 Puan Durumu", "📈 Şampiyona Gidişatı", "📊 Grafiksel Puan Dağılımı"])
-with st.spinner(f'{year} sezonu için şampiyona verileri yükleniyor...'):
-    season_results_df = load_season_race_results(year)
+
 
 if not season_results_df.empty:
     season_team_color_map = {row['TeamName']: (f"#{row['TeamColor']}" if row['TeamColor'] and len(row['TeamColor']) == 6 else TEAM_COLORS.get(row['TeamName'], "#FFFFFF")) for i, row in season_results_df.drop_duplicates(subset='TeamName').iterrows()}
