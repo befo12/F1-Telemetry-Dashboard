@@ -1,0 +1,13 @@
+services:
+  dashboard:
+    build: .
+    image: f1-telemetry-dashboard
+    ports:
+      - "8501:8501"
+    volumes:
+      # Keep downloaded F1 data between restarts so sessions load fast
+      - f1_cache:/app/f1_cache
+    restart: unless-stopped
+
+volumes:
+  f1_cache:
